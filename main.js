@@ -1,92 +1,74 @@
-const MODULE_SPECS = {
-  manuscript: {
-    title: 'Unified Manuscript Sheet & Copyediting Marks',
-    summary:
-      'Draft chapters inside Focused, Editorial, or Full Studio layouts without moving files between apps. Apply 15 traditional proofreading symbols, inspect changes in Split Diff, compare snapshots, and lock completed chapters against accidental edits.',
-    runtime: 'Web Studio + Tauri Desktop',
-    format: '.qv / .qvscene / .docx / .md',
-    exports: 'Print PDF, EPUB 3, DOCX, Markdown',
+const SCREENSHOTS = {
+  editor: {
+    src: './assets/editor-workspace.png',
+    alt: 'Quillvibe Manuscript Editor with left Binder, centered writing sheet, and right Scene Inspector',
+    caption: 'Binder tree, distraction-free writing sheet, 15 copyediting marks, and Scene Inspector.',
   },
-  bible: {
-    title: 'Story Bible & Dual-Mode Narrative Graph',
-    summary:
-      'Link characters, locations, timelines, and lore straight from manuscript text using [[wikilinks]] and #tags. Switch between a 90-degree orthogonal Storyboard and a live Force Graph synced directly with active scenes.',
-    runtime: 'Offline IndexedDB + Local Files',
-    format: '.qv / .qvbible',
-    exports: 'JSON Archive, Markdown Notes, Series Bible',
+  split: {
+    src: './assets/editor-split-diff.png',
+    alt: 'Quillvibe Split Reference and Revision Diff pane inside the Manuscript workspace',
+    caption: 'Resizable Split Reference drawer and snapshot diff inspection beside active prose.',
   },
-  typeset: {
-    title: 'Interior Trim Pagination & Front Matter Compiler',
-    summary:
-      'Format chapters for standard print dimensions (5x8, 5.5x8.5, 6x9, 8.5x11) with custom uploaded .ttf or .otf typefaces, drop caps, running headers, dedication pages, and automatic Table of Contents layout.',
-    runtime: 'Browser Print CSS + PDF Writer',
-    format: '.qvstyle / .ttf / .otf / .woff2',
-    exports: 'Print-Ready PDF, Validated EPUB 3',
+  graph: {
+    src: './assets/story-graph.png',
+    alt: 'Quillvibe dual-mode Storyboard and Force Graph synced with Story Bible entries',
+    caption: 'Storyboard connectors and live Force Graph linked with Story Bible characters and scenes.',
   },
   cover: {
-    title: 'Front, Spine, Back & Dust-Jacket Cover Studio',
-    summary:
-      'Assemble layered typography, geometric vector shapes, gradients, and transparent assets with magnetic alignment guides, undo history, and spine-width calculation tied to book page count.',
-    runtime: '2D Canvas + SVG Pipeline',
-    format: '.qvdesign / .svg / .png',
-    exports: 'Vector SVG, Print PDF, 1x/2x/3x PNG',
+    src: './assets/cover-studio.png',
+    alt: 'Quillvibe Book Cover Studio with layered text, vector shapes, spine layout, and alignment tools',
+    caption: 'Front, spine, back, and dust-jacket flap designer with Vector SVG and Print PDF export.',
   },
 };
 
 function initThemeToggle() {
-  const button = document.getElementById('theme-toggle');
-  if (!button) return;
+  const toggle = document.getElementById('theme-toggle');
+  if (!toggle) return;
 
   const metaTheme = document.querySelector('meta[name="theme-color"]');
-  let saved = null;
+  let stored = null;
   try {
-    saved = window.localStorage.getItem('jhonrey.theme');
+    stored = window.localStorage.getItem('jhonrey.theme');
   } catch {
-    saved = null;
+    stored = null;
   }
 
-  const prefersLight =
+  const prefersDark =
     typeof window.matchMedia === 'function' &&
-    window.matchMedia('(prefers-color-scheme: light)').matches;
+    window.matchMedia('(prefers-color-scheme: dark)').matches;
 
-  let current = saved === 'light' || saved === 'dark' ? saved : prefersLight ? 'light' : 'dark';
+  let current = stored === 'light' || stored === 'dark' ? stored : prefersDark ? 'dark' : 'light';
 
-  const apply = (theme) => {
-    current = theme;
-    document.documentElement.dataset.theme = theme;
-    button.setAttribute('aria-label', theme === 'dark' ? 'Switch to light theme' : 'Switch to dark theme');
+  const apply = (mode) => {
+    current = mode;
+    document.documentElement.dataset.theme = mode;
+    toggle.setAttribute('aria-label', mode === 'dark' ? 'Switch to light theme' : 'Switch to dark theme');
     if (metaTheme) {
-      metaTheme.setAttribute('content', theme === 'dark' ? '#08080a' : '#f5f6f8');
+      metaTheme.setAttribute('content', mode === 'dark' ? '#0c0d10' : '#ffffff');
     }
     try {
-      window.localStorage.setItem('jhonrey.theme', theme);
+      window.localStorage.setItem('jhonrey.theme', mode);
     } catch {
-      // Storage disabled
+      // Storage unavailable
     }
   };
 
   apply(current);
-  button.addEventListener('click', () => {
-    apply(current === 'dark' ? 'light' : 'dark');
+  toggle.addEventListener('click', () => {
+    apply(current === 'light' ? 'dark' : 'light');
   });
 }
 
-function initModuleTabs() {
-  const tabs = Array.from(document.querySelectorAll('[data-module]'));
-  const titleEl = document.getElementById('wb-title');
-  const summaryEl = document.getElementById('wb-summary');
-  const runtimeEl = document.getElementById('wb-runtime');
-  const formatEl = document.getElementById('wb-format');
-  const exportsEl = document.getElementById('wb-exports');
-
-  if (tabs.length === 0 || !titleEl || !summaryEl || !runtimeEl || !formatEl || !exportsEl) {
-    return;
-  }
+function initScreenshotTabs() {
+  const tabs = Array.from(document.querySelectorAll('[data-shot]'));
+  const img = document.getElementById('stage-img');
+  const caption = document.getElementById('stage-caption');
+  if (tabs.length === 0 || !img || !caption) return;
 
   for (const tab of tabs) {
     tab.addEventListener('click', () => {
-      const key = tab.getAttribute('data-module') || 'manuscript';
-      const spec = MODULE_SPECS[key] || MODULE_SPECS.manuscript;
+      const key = tab.getAttribute('data-shot') || 'editor';
+      const item = SCREENSHOTS[key] || SCREENSHOTS.editor;
 
       for (const other of tabs) {
         const active = other === tab;
@@ -94,14 +76,12 @@ function initModuleTabs() {
         other.setAttribute('aria-selected', String(active));
       }
 
-      titleEl.textContent = spec.title;
-      summaryEl.textContent = spec.summary;
-      runtimeEl.textContent = spec.runtime;
-      formatEl.textContent = spec.format;
-      exportsEl.textContent = spec.exports;
+      img.setAttribute('src', item.src);
+      img.setAttribute('alt', item.alt);
+      caption.textContent = item.caption;
     });
   }
 }
 
 initThemeToggle();
-initModuleTabs();
+initScreenshotTabs();
