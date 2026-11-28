@@ -492,6 +492,9 @@ code {
   .container {
     width: min(100% - 28px, 1140px);
   }
+  .topbar {
+    padding-top: env(safe-area-inset-top);
+  }
   .nav a:nth-child(1),
   .nav a:nth-child(2) {
     display: none;
@@ -502,6 +505,32 @@ code {
   .feature-section,
   .directory-section {
     padding: 36px 0 44px;
+  }
+  .stage-tabs {
+    width: 100%;
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+  .stage-tabs::-webkit-scrollbar {
+    display: none;
+  }
+  .stage-tab {
+    flex-shrink: 0;
+  }
+  .footer {
+    padding-bottom: max(24px, env(safe-area-inset-bottom));
+  }
+}
+
+@media (max-width: 520px) {
+  .feature-actions {
+    width: 100%;
+    flex-direction: column;
+    align-items: stretch;
+  }
+  .feature-actions .btn {
+    width: 100%;
   }
 }
 
